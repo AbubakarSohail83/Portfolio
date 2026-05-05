@@ -250,7 +250,18 @@ export default function AdminBlogPage() {
             <input className="blog-input" placeholder="Title" value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} required />
             <input className="blog-input" placeholder="Slug (optional for new posts)" value={form.slug} onChange={(event) => setForm({ ...form, slug: event.target.value })} />
             <textarea className="blog-input min-h-24 resize-none" placeholder="Excerpt" value={form.excerpt} onChange={(event) => setForm({ ...form, excerpt: event.target.value })} required />
-            <textarea className="blog-input min-h-64 resize-none" placeholder="Full content" value={form.content} onChange={(event) => setForm({ ...form, content: event.target.value })} required />
+            <div>
+              <textarea
+                className="blog-input min-h-64 resize-none"
+                placeholder={"Full content. Use plain text with blank lines, or paste trusted HTML like <h2>Heading</h2><p>Paragraph</p>."}
+                value={form.content}
+                onChange={(event) => setForm({ ...form, content: event.target.value })}
+                required
+              />
+              <p className="text-small text-[var(--text-muted)]" style={{ marginTop: "8px" }}>
+                Plain text is automatically split into paragraphs. HTML is sanitized with a small allowlist before rendering.
+              </p>
+            </div>
 
             <div className="grid sm:grid-cols-2" style={{ gap: "12px" }}>
               <select className="blog-input" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value as BlogCategory })}>

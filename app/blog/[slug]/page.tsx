@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { supabaseAdmin } from "@/utils/supabaseAdmin";
 import type { BlogPost } from "@/utils/blogTypes";
+import { isHtmlContent, plainTextParagraphs, sanitizeBlogHtml } from "@/utils/blogContent";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,9 @@ export default async function BlogPostPage({
   }
 
   const post = data as BlogPost;
+  const content = post.content ?? "";
+  const hasHtmlContent = isHtmlContent(content);
+  const sanitizedHtml = hasHtmlContent ? sanitizeBlogHtml(content) : "";
 
   return (
     <main className="section min-h-screen bg-[var(--background)]">
@@ -63,11 +67,18 @@ export default async function BlogPostPage({
               ))}
             </div>
 
-            <div className="blog-content">
-              {(post.content ?? "").split("\n\n").map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            {hasHtmlContent ? (
+              <div
+                className="blog-content"
+                dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
+              />
+            ) : (
+              <div className="blog-content">
+                {plainTextParagraphs(content).map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
+            )}
           </div>
         </article>
       </div>
