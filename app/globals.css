@@ -968,9 +968,11 @@ input:focus, textarea:focus, select:focus {
 }
 
 .blog-card {
-  min-height: 360px;
+  height: 560px;
+  max-height: 560px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
   padding: 24px;
   border: 1px solid var(--border-primary);
   border-radius: 8px;
@@ -986,6 +988,30 @@ input:focus, textarea:focus, select:focus {
 .blog-card:hover {
   border-color: color-mix(in srgb, var(--accent-primary) 38%, var(--border-primary));
   box-shadow: 0 24px 70px -46px color-mix(in srgb, var(--accent-primary) 70%, transparent);
+}
+
+.blog-card__title,
+.blog-card__excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.blog-card__title {
+  -webkit-line-clamp: 3;
+}
+
+.blog-card__excerpt {
+  -webkit-line-clamp: 5;
+}
+
+.blog-card__meta {
+  flex-wrap: wrap;
+}
+
+.blog-card__tags {
+  max-height: 98px;
+  overflow: hidden;
 }
 
 .blog-carousel {
@@ -1021,6 +1047,16 @@ input:focus, textarea:focus, select:focus {
   .blog-carousel {
     grid-auto-columns: minmax(260px, 88vw);
     gap: 16px;
+  }
+
+  .blog-card {
+    height: 520px;
+    max-height: 520px;
+    padding: 20px;
+  }
+
+  .blog-card__excerpt {
+    -webkit-line-clamp: 4;
   }
 }
 

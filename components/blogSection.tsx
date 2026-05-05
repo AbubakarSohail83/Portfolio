@@ -153,6 +153,8 @@ export const BlogSection = () => {
               <div ref={carouselRef} className="blog-carousel">
                 {filteredPosts.map((post) => {
                   const CategoryIcon = categoryIcons[post.category];
+                  const visibleTags = post.tags.slice(0, 4);
+                  const hiddenTagCount = Math.max(post.tags.length - visibleTags.length, 0);
 
                   return (
                     <motion.article
@@ -169,14 +171,14 @@ export const BlogSection = () => {
                         </span>
                       </div>
 
-                      <h3 className="font-semibold text-[var(--text-primary)] text-xl leading-tight" style={{ marginBottom: "14px" }}>
+                      <h3 className="blog-card__title font-semibold text-[var(--text-primary)] text-xl leading-tight" style={{ marginBottom: "14px" }}>
                         {post.title}
                       </h3>
-                      <p className="text-body text-[var(--text-secondary)] leading-relaxed" style={{ marginBottom: "22px" }}>
+                      <p className="blog-card__excerpt text-body text-[var(--text-secondary)] leading-relaxed" style={{ marginBottom: "22px" }}>
                         {post.excerpt}
                       </p>
 
-                      <div className="flex items-center text-small text-[var(--text-muted)]" style={{ gap: "14px", marginBottom: "18px" }}>
+                      <div className="blog-card__meta flex items-center text-small text-[var(--text-muted)]" style={{ gap: "14px", marginBottom: "18px" }}>
                         <span className="flex items-center" style={{ gap: "6px" }}>
                           <CalendarDays className="w-4 h-4" />
                           {post.published_at}
@@ -187,12 +189,15 @@ export const BlogSection = () => {
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap" style={{ gap: "8px", marginBottom: "24px" }}>
-                        {post.tags.map((tag) => (
+                      <div className="blog-card__tags flex flex-wrap" style={{ gap: "8px", marginBottom: "24px" }}>
+                        {visibleTags.map((tag) => (
                           <span key={tag} className="chip">
                             {tag}
                           </span>
                         ))}
+                        {hiddenTagCount > 0 && (
+                          <span className="chip">+{hiddenTagCount}</span>
+                        )}
                       </div>
 
                       <Link href={`/blog/${post.slug}`} className="btn-secondary justify-center mt-auto">
