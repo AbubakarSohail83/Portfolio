@@ -1,39 +1,28 @@
-import { HeroSection } from "@/components/heroSection";
-import { AboutSection } from "@/components/aboutSection";
-import ExperienceSection from "@/components/experienceSection";
-import ProjectsSection from "@/components/projectsSection";
-import SkillsSection from "@/components/skillsSections";
-import { BlogSection } from "@/components/blogSection";
-import { ContactMeSection } from "@/components/contactMeSection";
+import { AboutContactChapter } from "@/components/portfolio/AboutContactChapter";
+import { ArchitectureChapter } from "@/components/portfolio/ArchitectureChapter";
+import { HeroChapter } from "@/components/portfolio/HeroChapter";
+import { ImpactChapter } from "@/components/portfolio/ImpactChapter";
+import { JourneyChapter } from "@/components/portfolio/JourneyChapter";
+import { PortfolioFooter } from "@/components/portfolio/PortfolioFooter";
+import { PortfolioNav } from "@/components/portfolio/PortfolioNav";
+import { ProjectsChapter } from "@/components/portfolio/ProjectsChapter";
 
-/* SEO: Main page component with semantic HTML structure
- * - Uses <main> element for primary content
- * - Sections are logically ordered for crawlers
- * - Internal linking flows: Hero → About → Experience → Projects → Skills → Contact
- */
 export default function Home() {
   return (
-    <main>
-      {/* SEO: Hero contains H1 (only one per page) */}
-      <HeroSection />
-      
-      {/* SEO: About section with personal branding keywords */}
-      <AboutSection />
-      
-      {/* SEO: Experience section targeting recruiter searches */}
-      <ExperienceSection />
-      
-      {/* SEO: Projects showcase technical ability */}
-      <ProjectsSection />
-      
-      {/* SEO: Skills section with technology keywords */}
-      <SkillsSection />
-
-      {/* SEO: Blog section for technical writing and engineering notes */}
-      <BlogSection />
-      
-      {/* SEO: Contact section with conversion focus */}
-      <ContactMeSection />
-    </main>
+    <div className="journey-site">
+      <a className="skip-link" href="#origin">
+        Skip to content
+      </a>
+      <PortfolioNav />
+      <main>
+        <HeroChapter />
+        <JourneyChapter />
+        <ProjectsChapter />
+        <ArchitectureChapter />
+        <ImpactChapter />
+        <AboutContactChapter />
+      </main>
+      <PortfolioFooter />
+    </div>
   );
 }

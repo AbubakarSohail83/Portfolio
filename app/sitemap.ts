@@ -1,54 +1,29 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
+import { getPublishedPosts } from "@/utils/blogData";
+import { portfolio } from "@/utils/portfolioContent";
 
-/* SEO: Dynamic sitemap generation for search engine indexing
- * Includes all major pages with appropriate priorities and change frequencies
- */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://abubakarsohail.online';
-  
-  /* SEO: Define all indexable pages with metadata */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const posts = await getPublishedPosts();
+  const siteUrl = portfolio.person.siteUrl;
+
   return [
     {
-      /* SEO: Homepage - highest priority, changes frequently */
-      url: baseUrl,
+      url: siteUrl,
       lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1.0,
+      changeFrequency: "monthly",
+      priority: 1,
     },
     {
-      /* SEO: About section - important for personal branding */
-      url: `${baseUrl}/#about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      /* SEO: Experience section - key for recruiter searches */
-      url: `${baseUrl}/#experience`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.9,
-    },
-    {
-      /* SEO: Projects section - showcases technical ability */
-      url: `${baseUrl}/#projects`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
+      url: `${siteUrl}/blog`,
+      lastModified: posts[0]?.published_at ? new Date(posts[0].published_at) : new Date(),
+      changeFrequency: "weekly",
       priority: 0.8,
     },
-    {
-      /* SEO: Skills section - important for tech keyword matching */
-      url: `${baseUrl}/#skills`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      /* SEO: Contact section - conversion page */
-      url: `${baseUrl}/#contact`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
+    ...posts.map((post) => ({
+      url: `${siteUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.created_at || post.published_at),
+      changeFrequency: "monthly" as const,
       priority: 0.7,
-    },
+    })),
   ];
 }

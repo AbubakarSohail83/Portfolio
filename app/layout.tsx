@@ -1,111 +1,68 @@
+import type { Metadata, Viewport } from "next";
 import type React from "react";
-import type { Metadata } from "next";
 import "./globals.css";
-import { ThemeProvider } from "@/components/themeProvider";
-import ThemeToggleCta from "@/widgets/themeToggleCta";
-import { FancyCursor } from "@/widgets/FancyCursor";
+import { portfolio } from "@/utils/portfolioContent";
 
-/* SEO: Base URL for canonical and OG tags */
-const siteUrl = "https://abubakarsohail.online";
+const { person } = portfolio;
 
-/* SEO: Metadata targeting recruiters and search engines */
 export const metadata: Metadata = {
-  /* Title: Brand + Role (clean, professional) */
-  title: "Abubakar Sohail | Senior Software Engineer",
-  applicationName: "Abubakar Sohail",
-  
-  /* Meta description: recruiter, freelance, and market-specific intent */
+  metadataBase: new URL(person.siteUrl),
+  title: {
+    default: `${person.name} — Senior Software Engineer`,
+    template: `%s — ${person.name}`,
+  },
+  applicationName: `${person.name} Engineering`,
   description:
-    "Senior Software Engineer in Glasgow building scalable backend-heavy systems, APIs, AI workflows, and cloud products. No sponsorship required.",
-  
-  /* Relevant discovery keywords for recruiter, client, and technical searches */
+    "Senior Software Engineer building scalable products, backend systems, production AI workflows, and reliable cloud platforms.",
   keywords: [
-    "Abubakar Sohail",
-    "Abubakar Sohail",
-    "Abubakar Sohail portfolio",
-    "Abubakar Sohail software engineer",
-    "Abubakar Sohail 2026",
-    "Abubakar Sohail 2027",
+    person.name,
     "Senior Software Engineer",
-    "Senior Software Engineer 2026",
-    "Senior Software Engineer 2027",
-    "Senior Full Stack Software Engineer",
-    "SSE",
-    "SE",
     "Backend Engineer",
-    "Backend Software Engineer",
     "Full Stack Engineer",
     "AI Engineer",
-    "AI Software Engineer",
-    "RAG Engineer",
-    "LLM Engineer",
-    "Server-Sent Events",
-    "Glasgow Software Engineer",
-    "UK Software Engineer",
-    "US market Software Engineer",
-    "Pakistan Software Engineer",
-    "Freelance Software Engineer",
-    "Remote Software Engineer",
-    "Contract Software Engineer",
-    "Node.js",
-    "Express.js",
-    "NestJS",
-    "Ruby on Rails",
-    "React",
-    "Next.js",
+    "Platform Engineer",
+    "Solutions Engineer",
     "TypeScript",
-    "GraphQL",
-    "REST APIs",
-    "PostgreSQL",
-    "FastAPI",
+    "Node.js",
     "Python",
+    "Ruby on Rails",
+    "GraphQL",
     "AWS",
-    "Docker",
-    "ArgoCD",
-    "OpenAI",
-    "Gemini",
-    "Claude",
+    "Glasgow",
+    "United Kingdom",
   ],
-  
-  authors: [{ name: "Abubakar Sohail", url: siteUrl }],
-  creator: "Abubakar Sohail",
-  publisher: "Abubakar Sohail",
-  
-  /* Canonical URL */
+  authors: [{ name: person.name, url: person.siteUrl }],
+  creator: person.name,
   alternates: {
-    canonical: siteUrl,
+    canonical: "/",
+    types: {
+      "application/rss+xml": "/feed.xml",
+    },
   },
-  
-  /* Open Graph for social sharing */
   openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: siteUrl,
-    title: "Abubakar Sohail | Senior Software Engineer",
+    type: "profile",
+    locale: "en_GB",
+    url: "/",
+    title: `${person.name} — Senior Software Engineer`,
     description:
-      "Abubakar Sohail builds backend-heavy products, AI workflows, APIs, SSE features, and cloud systems for UK, US, Pakistan, remote, freelance, and contract markets.",
-    siteName: "Abubakar Sohail Engineering",
+      "Scalable products, intelligent systems, and reliable platforms—engineered with product context.",
+    siteName: `${person.name} Engineering`,
     images: [
       {
-        url: `${siteUrl}/og-image.png`,
+        url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "Abubakar Sohail - Senior Software Engineer for backend, AI, React, Node, Rails, AWS, and cloud systems",
+        alt: `${person.name}, Senior Software Engineer`,
       },
     ],
   },
-  
-  /* Twitter Card */
   twitter: {
     card: "summary_large_image",
-    title: "Abubakar Sohail | Senior Software Engineer",
+    title: `${person.name} — Senior Software Engineer`,
     description:
-      "Backend, AI, SSE, React, Node.js, Rails, TypeScript, AWS, and cloud engineering for UK, US, Pakistan, freelance, and remote markets.",
-    images: [`${siteUrl}/og-image.png`],
-    creator: "@abubakarsohail",
+      "Scalable products, intelligent systems, and reliable platforms—engineered with product context.",
+    images: ["/opengraph-image"],
   },
-  
-  /* Robots directives */
   robots: {
     index: true,
     follow: true,
@@ -117,129 +74,85 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  
-  /* Verification (add your IDs when ready) */
-  verification: {
-    google: "your-google-verification-code",
-  },
-  
   category: "technology",
 };
 
-/* JSON-LD Structured Data (minimal, valid Schema.org) */
-const jsonLd = {
+export const viewport: Viewport = {
+  colorScheme: "dark light",
+  themeColor: "#0c0d0d",
+};
+
+const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    /* Person schema */
     {
       "@type": "Person",
-      "@id": `${siteUrl}/#person`,
-      name: "Abubakar Sohail",
-      alternateName: [
-        "Abubakar Sohail Engineering",
-        "Abubakar Sohail Software Engineer",
-      ],
-      jobTitle: "Senior Software Engineer",
-      url: siteUrl,
-      image: `${siteUrl}/self.png`,
-      email: "abubakarsohail83@gmail.com",
-      brand: { "@id": `${siteUrl}/#brand` },
+      "@id": `${person.siteUrl}/#person`,
+      name: person.name,
+      jobTitle: person.role,
+      url: person.siteUrl,
+      image: `${person.siteUrl}/self.png`,
+      email: `mailto:${person.email}`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Glasgow",
+        addressCountry: "GB",
+      },
+      sameAs: [person.github, person.linkedin],
       knowsAbout: [
-        "Node.js",
-        "Express.js",
-        "NestJS",
-        "Ruby on Rails",
-        "React",
-        "Next.js",
-        "TypeScript",
-        "AWS",
-        "Docker",
-        "ArgoCD",
-        "PostgreSQL",
-        "GraphQL",
-        "REST APIs",
-        "Server-Sent Events",
-        "SSE",
-        "Software Engineering",
-        "Senior Software Engineering",
-        "RAG pipelines",
-        "AI workflows",
-        "LLM integrations",
-        "OpenAI",
-        "Gemini",
-        "Claude",
-        "FastAPI",
-      ],
-      areaServed: ["United Kingdom", "United States", "Pakistan", "Europe", "North America", "Remote", "Freelance"],
-      sameAs: [
-        "https://github.com/AbubakarSohail83",
-        "https://linkedin.com/in/abubakar-sohail-090b0015a",
-        siteUrl,
+        "Full-stack product engineering",
+        "Backend architecture",
+        "Artificial intelligence applications",
+        "Cloud infrastructure",
+        "Developer experience",
+        "Distributed systems",
+        "Technical leadership",
       ],
     },
-    /* WebSite schema */
     {
       "@type": "WebSite",
-      "@id": `${siteUrl}/#website`,
-      url: siteUrl,
-      name: "Abubakar Sohail Engineering",
-      alternateName: "Abubakar Sohail",
-      publisher: { "@id": `${siteUrl}/#person` },
-      inLanguage: "en-US",
+      "@id": `${person.siteUrl}/#website`,
+      url: person.siteUrl,
+      name: `${person.name} Engineering`,
+      publisher: { "@id": `${person.siteUrl}/#person` },
+      inLanguage: "en-GB",
     },
-    /* WebPage schema */
     {
-      "@type": "WebPage",
-      "@id": `${siteUrl}/#webpage`,
-      url: siteUrl,
-      name: "Abubakar Sohail | Senior Software Engineer",
-      isPartOf: { "@id": `${siteUrl}/#website` },
-      about: { "@id": `${siteUrl}/#person` },
-      description:
-        "Portfolio and technical profile for Abubakar Sohail, Senior Software Engineer serving backend, AI, SSE, cloud, freelance, UK, US, Pakistan, and remote software markets.",
-      inLanguage: "en-US",
+      "@type": "ProfilePage",
+      "@id": `${person.siteUrl}/#profile`,
+      url: person.siteUrl,
+      name: `${person.name} — Senior Software Engineer`,
+      isPartOf: { "@id": `${person.siteUrl}/#website` },
+      mainEntity: { "@id": `${person.siteUrl}/#person` },
+      hasPart: portfolio.projects.map((project) => ({
+        "@type": "CreativeWork",
+        name: project.title,
+        description: project.description,
+        about: project.category,
+      })),
     },
   ],
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
-    <html lang="en" suppressHydrationWarning data-theme="dark">
-      <head>
-        {/* Respect saved theme on first paint; fallback to dark */}
+    <html lang="en-GB" data-theme="dark" suppressHydrationWarning>
+      <body>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',t==='light'?'light':'dark');}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();`,
+            __html:
+              "try{var p=new URLSearchParams(location.search).get('theme');var s=p==='light'||p==='dark'?p:localStorage.getItem('theme');var t=s==='light'?'light':'dark';document.documentElement.dataset.theme=t;if(p==='light'||p==='dark')localStorage.setItem('theme',t)}catch(e){document.documentElement.dataset.theme='dark'}",
           }}
         />
-        {/* SEO: JSON-LD Structured Data injection */}
+        {children}
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
-      </head>
-      <body
-        className="bg-[var(--background)] text-[var(--foreground)] antialiased"
-      >
-        <ThemeProvider
-          attribute="data-theme"
-          defaultTheme="dark"
-          enableSystem={false}
-          storageKey="theme"
-          disableTransitionOnChange
-        >
-          {/* Subtle noise overlay for texture */}
-          <div className="noise-overlay" aria-hidden="true" />
-          
-          {children}
-
-          <ThemeToggleCta className="fixed bottom-5 right-4 z-50 sm:bottom-6 sm:right-6 md:bottom-8 md:right-8" />
-          <FancyCursor />
-        </ThemeProvider>
       </body>
     </html>
   );

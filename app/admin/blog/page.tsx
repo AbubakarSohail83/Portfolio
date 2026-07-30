@@ -50,8 +50,12 @@ export default function AdminBlogPage() {
     try {
       supabase = getSupabaseBrowser();
     } catch (clientError) {
-      setMessage(clientError instanceof Error ? clientError.message : "Missing Supabase browser configuration");
-      return;
+      const configurationError =
+        clientError instanceof Error
+          ? clientError.message
+          : "Missing Supabase browser configuration";
+      const timer = window.setTimeout(() => setMessage(configurationError), 0);
+      return () => window.clearTimeout(timer);
     }
 
     supabase.auth.getSession().then(({ data }) => {
