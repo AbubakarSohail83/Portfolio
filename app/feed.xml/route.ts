@@ -33,10 +33,10 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
     <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
       <channel>
-        <title>${escapeXml(portfolio.person.name)} Engineering Notes</title>
+        <title>${escapeXml(portfolio.person.name)} — Engineering Notes</title>
         <link>${siteUrl}/blog</link>
-        <description>Articles on backend systems, architecture, production AI, cloud platforms, and engineering practice.</description>
-        <language>en-gb</language>
+        <description>Field notes on Forward Deployed Engineering, AI Solutions Architecture, agentic workflows, enterprise integrations, and distributed systems from Singapore.</description>
+        <language>en</language>
         <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml" />
         ${items}
       </channel>

@@ -38,11 +38,13 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     authors: [{ name: portfolio.person.name, url: portfolio.person.siteUrl }],
     creator: portfolio.person.name,
     category: post.category,
-    keywords: [
+      keywords: [
       ...post.tags,
       post.category,
+      "Forward Deployed Engineering",
+      "AI Solutions Architecture",
       "software engineering",
-      "technical article",
+      "Singapore",
       portfolio.person.name,
     ],
     alternates: {
@@ -214,7 +216,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <footer className="article-footer">
             <div>
               <span>Filed from the engineering desk</span>
-              <p>Written by {portfolio.person.name}, Senior Software Engineer in Glasgow.</p>
+              <p>Written by {portfolio.person.name}, Solutions Engineer at Google in Singapore.</p>
             </div>
             <Link href="/blog" className="journal-cta journal-cta--primary">
               <ArrowLeft aria-hidden="true" />

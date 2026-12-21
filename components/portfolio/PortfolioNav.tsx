@@ -1,16 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowDownToLine, BookOpenText, Command, Menu, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  Award,
+  BookOpenText,
+  CheckCircle2,
+  Circle,
+  Download,
+  FileText,
+  Gamepad2,
+  Menu,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { portfolio } from "@/utils/portfolioContent";
+import { STUDIO_STAMPS, useStudio } from "./StudioProvider";
 
 export function PortfolioNav() {
-  const [activeSection, setActiveSection] = useState("origin");
+  const [activeSection, setActiveSection] = useState("home");
   const [menuOpen, setMenuOpen] = useState(false);
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const progressRef = useRef<HTMLDivElement>(null);
+  const [passOpen, setPassOpen] = useState(false);
+  const { stamps, scanMode, toggleScanMode } = useStudio();
 
   useEffect(() => {
     const sectionIds = portfolio.navigation.map(({ href }) => href.slice(1));
@@ -23,169 +34,169 @@ export function PortfolioNav() {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-
         if (visible) setActiveSection(visible.target.id);
       },
-      { rootMargin: "-18% 0px -60% 0px", threshold: [0, 0.2, 0.6] }
+      { rootMargin: "-20% 0px -58% 0px", threshold: [0, 0.2, 0.5] }
     );
 
     sections.forEach((section) => observer.observe(section));
 
-    let frame = 0;
-    const updateProgress = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
-        progressRef.current?.style.setProperty("--page-progress", String(progress));
-      });
-    };
-
-    const handleShortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setPaletteOpen((value) => !value);
-      }
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setPaletteOpen(false);
         setMenuOpen(false);
+        setPassOpen(false);
       }
     };
 
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("keydown", handleShortcut);
-
+    window.addEventListener("keydown", onKeyDown);
     return () => {
       observer.disconnect();
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("keydown", handleShortcut);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, []);
 
-  const navigate = () => {
-    setMenuOpen(false);
-    setPaletteOpen(false);
-  };
+  const progressPercent = Math.round((stamps.length / STUDIO_STAMPS.length) * 100);
 
   return (
-    <>
-      <header className="journey-nav">
-        <div ref={progressRef} className="journey-progress" aria-hidden="true" />
-        <div className="journey-nav__inner">
-          <Link href="#origin" className="journey-brand" onClick={navigate}>
-            <span className="journey-brand__mark">{portfolio.person.initials}</span>
-            <span>
-              {portfolio.person.name}
-              <small>Systems / Product / AI</small>
+    <div className="studio-nav-wrap">
+      <div className="studio-shell">
+        <header className="studio-nav">
+          <Link href="#home" className="studio-brand" onClick={() => setMenuOpen(false)}>
+            <span className="studio-brand__avatar">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={portfolio.person.portrait} alt={portfolio.person.name} />
+            </span>
+            <span className="studio-brand__text">
+              <strong>{portfolio.person.name}</strong>
+              <small>Google · Singapore</small>
             </span>
           </Link>
 
-          <nav className="journey-nav__links" aria-label="Portfolio chapters">
-            {portfolio.navigation.map((item, index) => {
+          <nav className="studio-nav__links" aria-label="Primary navigation">
+            {portfolio.navigation.map((item) => {
               const id = item.href.slice(1);
               return (
                 <Link
-                  href={item.href}
                   key={item.href}
+                  href={item.href}
                   data-active={activeSection === id}
                   aria-current={activeSection === id ? "location" : undefined}
                 >
-                  <span>{String(index + 1).padStart(2, "0")}</span>
                   {item.label}
                 </Link>
               );
             })}
+            <Link href="/blog">Notes</Link>
           </nav>
 
-          <button
-            className="command-trigger"
-            type="button"
-            onClick={() => setPaletteOpen(true)}
-            aria-label="Open quick navigation"
-          >
-            <Command aria-hidden="true" />
-            <span>Navigate</span>
-            <kbd>⌘ K</kbd>
-          </button>
+          <div className="studio-nav__tools">
+            <button
+              type="button"
+              className="xp-hud"
+              onClick={() => setPassOpen((open) => !open)}
+              aria-expanded={passOpen}
+              aria-label="Open Explorer Field Pass progress"
+              title="Explorer Field Pass"
+            >
+              <Award aria-hidden="true" />
+              <span>
+                {stamps.length}/{STUDIO_STAMPS.length}
+              </span>
+              <span className="xp-hud__bar" aria-hidden="true">
+                <span style={{ width: `${progressPercent}%` }} />
+              </span>
+            </button>
 
-          <Link href="/blog" className="nav-blog-cta" aria-label="Open engineering notes">
-            <BookOpenText aria-hidden="true" />
-            Notes
-          </Link>
+            <button
+              type="button"
+              className="mode-toggle"
+              data-scan={scanMode}
+              onClick={toggleScanMode}
+              aria-pressed={scanMode}
+              title={
+                scanMode
+                  ? "Switch back to Playful Studio mode"
+                  : "Switch to Recruiter Quick-Scan mode"
+              }
+            >
+              {scanMode ? <Gamepad2 aria-hidden="true" /> : <FileText aria-hidden="true" />}
+              <span>{scanMode ? "Play Mode" : "Quick Scan"}</span>
+            </button>
 
-          <ThemeToggle />
+            <ThemeToggle />
 
-          <button
-            className="mobile-menu-trigger"
-            type="button"
-            onClick={() => setMenuOpen((value) => !value)}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-          >
-            <span className="sr-only">Toggle navigation</span>
-            {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          </button>
-        </div>
+            <button
+              type="button"
+              className="nav-mobile-btn"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-label="Toggle mobile menu"
+            >
+              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+            </button>
+          </div>
+        </header>
 
-        {menuOpen && (
-          <nav id="mobile-navigation" className="mobile-navigation" aria-label="Mobile navigation">
-            {portfolio.navigation.map((item, index) => (
-              <Link key={item.href} href={item.href} onClick={navigate}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
+        {menuOpen ? (
+          <nav className="nav-mobile-drawer" aria-label="Mobile navigation">
+            {portfolio.navigation.map((item) => (
+              <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)}>
                 {item.label}
               </Link>
             ))}
-            <a href={portfolio.person.resume} target="_blank" rel="noreferrer">
-              <ArrowDownToLine aria-hidden="true" />
-              Résumé
-            </a>
-            <Link href="/blog" onClick={navigate}>
-              <BookOpenText aria-hidden="true" />
-              Engineering notes
+            <Link href="/blog" onClick={() => setMenuOpen(false)}>
+              Engineering Notes (/blog)
             </Link>
-            <ThemeToggle className="theme-toggle--mobile" />
-          </nav>
-        )}
-      </header>
-
-      {paletteOpen && (
-        <div className="command-layer" role="presentation" onMouseDown={() => setPaletteOpen(false)}>
-          <div
-            className="command-palette"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Quick navigation"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <div className="command-palette__label">
-              <Command aria-hidden="true" />
-              Jump to a chapter
-              <kbd>esc</kbd>
-            </div>
-            <div className="command-palette__options">
-              {portfolio.navigation.map((item, index) => (
-                <Link key={item.href} href={item.href} onClick={navigate} autoFocus={index === 0}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <strong>{item.label}</strong>
-                  <small>{item.href}</small>
-                </Link>
-              ))}
-              <a href={portfolio.person.resume} target="_blank" rel="noreferrer" onClick={navigate}>
-                <ArrowDownToLine aria-hidden="true" />
-                <strong>Download résumé</strong>
-                <small>PDF</small>
+            <div className="nav-mobile-drawer__row">
+              <a
+                href={portfolio.person.resume}
+                target="_blank"
+                rel="noreferrer"
+                className="studio-btn studio-btn--sm studio-btn--ghost"
+              >
+                <Download aria-hidden="true" />
+                Download CV
               </a>
-              <Link href="/blog" onClick={navigate}>
+              <Link
+                href="/blog"
+                className="studio-btn studio-btn--sm studio-btn--ghost"
+                onClick={() => setMenuOpen(false)}
+              >
                 <BookOpenText aria-hidden="true" />
-                <strong>Engineering notes</strong>
-                <small>/blog</small>
+                Notes
               </Link>
             </div>
+          </nav>
+        ) : null}
+      </div>
+
+      {passOpen && !scanMode ? (
+        <div className="stamp-popover" role="dialog" aria-label="Explorer Field Pass">
+          <div className="stamp-popover__head">
+            <strong>Explorer Field Pass ({stamps.length}/{STUDIO_STAMPS.length})</strong>
+            <button type="button" onClick={() => setPassOpen(false)} aria-label="Close field pass">
+              <X size={15} />
+            </button>
           </div>
+          <p>
+            A lighthearted way to poke around my studio. Every section is open right away—collect
+            all 5 stamps if you enjoy exploring!
+          </p>
+          <ul className="stamp-list">
+            {STUDIO_STAMPS.map((stamp) => {
+              const done = stamps.includes(stamp.id);
+              return (
+                <li key={stamp.id} data-done={done}>
+                  {done ? <CheckCircle2 size={16} /> : <Circle size={16} />}
+                  <span>
+                    {stamp.label} — <small>{stamp.hint}</small>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      )}
-    </>
+      ) : null}
+    </div>
   );
 }

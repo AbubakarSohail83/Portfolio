@@ -1,20 +1,32 @@
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Rss } from "lucide-react";
 import { portfolio } from "@/utils/portfolioContent";
 
 export function PortfolioFooter() {
   return (
-    <footer className="portfolio-footer">
-      <div className="journey-shell">
-        <p>
-          <span>{portfolio.person.initials}</span>
-          Designed & engineered by {portfolio.person.name}
+    <footer className="studio-footer">
+      <div className="studio-shell studio-footer__inner">
+        <p style={{ margin: 0 }}>
+          <strong>{portfolio.person.name}</strong> · Built in Singapore
         </p>
-        <Link href="/blog">Engineering notes</Link>
-        <Link href="#origin">
-          Back to origin
-          <ArrowUp aria-hidden="true" />
-        </Link>
+
+        <div className="studio-footer__links">
+          <Link href="/blog">Engineering Notes</Link>
+          <a href="/feed.xml" style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}>
+            <Rss size={14} aria-hidden="true" />
+            RSS
+          </a>
+          <a href={portfolio.person.linkedin} target="_blank" rel="noreferrer">
+            LinkedIn
+          </a>
+          <a href={portfolio.person.github} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <Link href="#home" className="studio-btn studio-btn--sm studio-btn--ghost">
+            Back to top
+            <ArrowUp size={14} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </footer>
   );

@@ -3,23 +3,16 @@ type SectionHeadingProps = {
   chapter: string;
   title: string;
   description: string;
-  align?: "left" | "split";
 };
 
-export function SectionHeading({
-  id,
-  chapter,
-  title,
-  description,
-  align = "split",
-}: SectionHeadingProps) {
+export function SectionHeading({ id, chapter, title, description }: SectionHeadingProps) {
   return (
-    <header className={`chapter-heading chapter-heading--${align}`}>
+    <header className="section-header">
       <div>
-        <p className="chapter-kicker">{chapter}</p>
+        <span className="section-kicker">{chapter}</span>
         <h2 id={id}>{title}</h2>
       </div>
-      <p className="chapter-intro">{description}</p>
+      <p className="section-header__desc">{description}</p>
     </header>
   );
 }

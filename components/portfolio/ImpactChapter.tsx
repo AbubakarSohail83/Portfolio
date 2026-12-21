@@ -1,39 +1,57 @@
-import { ArrowDownRight, Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, BookOpenText } from "lucide-react";
 import { portfolio } from "@/utils/portfolioContent";
 import { SectionHeading } from "./SectionHeading";
 
 export function ImpactChapter() {
   return (
-    <section className="impact-chapter chapter" aria-labelledby="impact-title">
-      <div className="journey-shell">
+    <section id="writing" className="studio-section" aria-labelledby="writing-title">
+      <div className="studio-shell">
         <SectionHeading
-          id="impact-title"
-          chapter="Chapter 04 / Selected impact"
-          title="Better is measurable."
-          description="Performance work matters when it changes how a product feels, how a team operates, or what a business can reliably do next."
+          id="writing-title"
+          chapter="Writing"
+          title="Notes from the field."
+          description="Short, practical writeups on AI reliability, distributed systems, and engineering lessons that stick."
         />
 
-        <div className="impact-ledger">
-          {portfolio.impact.map((impact, index) => (
-            <article key={impact.label}>
-              <div className="impact-ledger__number">
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <ArrowDownRight aria-hidden="true" />
+        <div className="dispatches-grid">
+          {portfolio.dispatches.map((item) => (
+            <article key={item.id} className="tactile-card tactile-card--interactive dispatch-card">
+              <div className="dispatch-card__top">
+                <span className="studio-pill studio-pill--marigold">{item.badge}</span>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.7rem", color: "var(--muted)" }}>
+                  {item.date}
+                </span>
               </div>
-              <p>{impact.value}</p>
-              <h3>{impact.label}</h3>
-              <small>{impact.detail}</small>
+
+              <h3>{item.title}</h3>
+              <p className="dispatch-card__summary">{item.summary}</p>
+
+              <ul className="dispatch-takeaways">
+                {item.takeaways.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+
+              {item.external ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="dispatch-card__cta"
+                >
+                  {item.cta}
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </a>
+              ) : (
+                <Link href={item.href} className="dispatch-card__cta">
+                  <BookOpenText size={16} aria-hidden="true" />
+                  {item.cta}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              )}
             </article>
           ))}
-        </div>
-
-        <div className="quality-note">
-          <span>Reliability is also an outcome</span>
-          <p>
-            Test-driven delivery reduced avoidable UI regressions, while explicit async workflows
-            and better observability made production issues faster to isolate and safer to recover.
-          </p>
-          <Check aria-hidden="true" />
         </div>
       </div>
     </section>

@@ -1,91 +1,159 @@
 "use client";
 
-import { useState, type PointerEvent } from "react";
-
-const signals = [
-  {
-    id: "product",
-    label: "Product",
-    title: "Clarity at the surface",
-    detail: "Interfaces that expose the right system state and keep complex workflows understandable.",
-  },
-  {
-    id: "backend",
-    label: "Backend",
-    title: "Boundaries that hold",
-    detail: "APIs, data models, and services shaped around real product responsibilities.",
-  },
-  {
-    id: "ai",
-    label: "AI",
-    title: "Intelligence with guardrails",
-    detail: "Observable workflows that treat models as uncertain dependencies, not magic.",
-  },
-  {
-    id: "cloud",
-    label: "Cloud",
-    title: "Operations by design",
-    detail: "Delivery, observability, and recovery considered before a system reaches production.",
-  },
-] as const;
+import { Clock, Compass, Layers, MapPin, Shuffle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { portfolio, type FocusKey } from "@/utils/portfolioContent";
+import { useStudio } from "./StudioProvider";
 
 export function SystemSignal() {
-  const [activeSignal, setActiveSignal] = useState<(typeof signals)[number]["id"]>("backend");
-  const active = signals.find((signal) => signal.id === activeSignal) ?? signals[1];
+  const [offDuty, setOffDuty] = useState(false);
+  const [activeFocusId, setActiveFocusId] = useState<FocusKey>("solutions");
+  const [sgTime, setSgTime] = useState<string>("SGT");
+  const { unlockStamp } = useStudio();
 
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    event.currentTarget.style.setProperty("--signal-x", `${x * 8}deg`);
-    event.currentTarget.style.setProperty("--signal-y", `${y * -8}deg`);
+  useEffect(() => {
+    const updateClock = () => {
+      try {
+        const formatted = new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Singapore",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+        }).format(new Date());
+        setSgTime(`${formatted} SGT`);
+      } catch {
+        setSgTime("UTC+8");
+      }
+    };
+    updateClock();
+    const interval = window.setInterval(updateClock, 30000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const activeFocus =
+    portfolio.focusModes.find((mode) => mode.id === activeFocusId) ?? portfolio.focusModes[0];
+
+  const handleFlipVibe = () => {
+    setOffDuty((prev) => !prev);
+    unlockStamp("flip-vibe");
   };
 
-  const resetPointer = (event: PointerEvent<HTMLDivElement>) => {
-    event.currentTarget.style.setProperty("--signal-x", "0deg");
-    event.currentTarget.style.setProperty("--signal-y", "0deg");
+  const handleSelectFocus = (id: FocusKey) => {
+    setActiveFocusId(id);
+    unlockStamp("check-region");
   };
 
   return (
-    <div
-      className="system-signal"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
-      aria-label="Explore the four engineering perspectives"
-    >
-      <div className="system-signal__topline">
-        <span>System model / interactive</span>
-        <span className="system-status">Operational</span>
+    <aside className="tactile-card character-card" aria-label="Abubakar Sohail Field Card">
+      <div className="character-card__topbar">
+        <span className="character-card__id">
+          <Compass size={14} aria-hidden="true" />
+          Builder Card
+        </span>
+
+        <button
+          type="button"
+          className="vibe-flip-btn"
+          onClick={handleFlipVibe}
+          aria-pressed={offDuty}
+        >
+          <Shuffle size={12} aria-hidden="true" />
+          {offDuty ? "Work Photo" : "Off-Duty"}
+        </button>
       </div>
 
-      <div className="system-signal__map">
-        <div className="system-signal__orbit" aria-hidden="true" />
-        <div className="system-signal__core">
-          <span>01</span>
-          <strong>Engineering</strong>
-          <small>as a connected system</small>
+      <div className="character-portrait-row">
+        <div className="character-portrait-frame">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={offDuty ? portfolio.person.offDutyPortrait : portfolio.person.portrait}
+            alt={
+              offDuty
+                ? "Illustrated lakeside portrait of Abubakar Sohail"
+                : "Portrait of Abubakar Sohail"
+            }
+          />
+          <span className="character-portrait-tag">{offDuty ? "OFF-DUTY" : "STUDIO"}</span>
         </div>
-        {signals.map((signal, index) => (
-          <button
-            key={signal.id}
-            type="button"
-            className={`signal-node signal-node--${index + 1}`}
-            data-active={signal.id === activeSignal}
-            onClick={() => setActiveSignal(signal.id)}
-            aria-pressed={signal.id === activeSignal}
-          >
-            <span>{signal.label}</span>
-          </button>
+
+        <div className="character-identity">
+          <h2>{portfolio.person.name}</h2>
+          <p className="character-identity__role">Solutions Engineer @ Google</p>
+          <div className="character-identity__meta">
+            <span>
+              <MapPin size={12} aria-hidden="true" />
+              Singapore
+            </span>
+            <span>
+              <Clock size={12} aria-hidden="true" />
+              {sgTime}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="character-stats" aria-label="Core skills">
+        {portfolio.builderAttributes.map((attr) => (
+          <div className="stat-meter" key={attr.name}>
+            <div className="stat-meter__head">
+              <strong>{attr.name}</strong>
+              <small>{attr.tag}</small>
+            </div>
+            <div
+              className="stat-meter__track"
+              role="progressbar"
+              aria-valuenow={attr.level}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={attr.name}
+            >
+              <div
+                className={`stat-meter__fill stat-meter__fill--${attr.tone}`}
+                style={{ width: `${attr.level}%` }}
+              />
+            </div>
+          </div>
         ))}
       </div>
 
-      <div className="system-signal__readout" aria-live="polite">
-        <span>{active.label}</span>
-        <div>
-          <strong>{active.title}</strong>
-          <p>{active.detail}</p>
+      <div className="region-dock">
+        <div className="region-dock__label">
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
+            <Layers size={13} aria-hidden="true" />
+            What I Work On
+          </span>
+          <span>Tap to explore</span>
+        </div>
+
+        <div className="region-tabs" role="tablist" aria-label="Focus areas">
+          {portfolio.focusModes.map((mode) => (
+            <button
+              key={mode.id}
+              type="button"
+              role="tab"
+              aria-selected={mode.id === activeFocusId}
+              className="region-tab"
+              data-active={mode.id === activeFocusId}
+              onClick={() => handleSelectFocus(mode.id)}
+            >
+              {mode.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="region-card" role="tabpanel" aria-live="polite">
+          <div className="region-card__top">
+            <strong>{activeFocus.label}</strong>
+            <span>{activeFocus.badge}</span>
+          </div>
+          <p>{activeFocus.summary}</p>
+          <ul>
+            {activeFocus.highlights.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
         </div>
       </div>
-    </div>
+    </aside>
   );
 }

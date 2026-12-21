@@ -10,7 +10,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: "Engineering Notes",
   description:
-    "Articles by Abubakar Sohail on backend systems, software architecture, production AI, cloud platforms, and senior engineering practice.",
+    "Field notes by Abubakar Sohail (Solutions Engineer at Google Singapore) on AI Solutions Architecture, Forward Deployed Engineering, multi-agent systems, enterprise integrations, and distributed backend design.",
   alternates: {
     canonical: "/blog",
     types: {
@@ -18,13 +18,17 @@ export const metadata: Metadata = {
     },
   },
   keywords: [
-    "software engineering articles",
-    "backend architecture",
+    "Forward Deployed Engineering",
+    "AI Solutions Architecture",
+    "multi-agent systems",
+    "distributed systems backpressure",
+    "enterprise integrations",
     "production AI",
     "cloud engineering",
-    "GraphQL",
-    "multi-tenant SaaS",
-    "developer experience",
+    "Singapore",
+    "APAC",
+    "UK",
+    "EMEA",
   ],
   openGraph: {
     type: "website",
@@ -64,6 +68,7 @@ type BlogIndexPageProps = {
 
 export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps) {
   const posts = await getPublishedPosts();
+  const uniqueTopics = new Set(posts.flatMap((post) => post.tags)).size;
   const { tag } = (await searchParams) ?? {};
   const selectedTag = tag ? decodeURIComponent(tag) : "";
   const visiblePosts = selectedTag
@@ -111,11 +116,11 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
       <main className="journal-shell">
         <header className="journal-hero">
           <div className="journal-hero__copy">
-            <p>Engineering notes / field journal</p>
-            <h1>Ideas sharpened in production.</h1>
+            <p>Field Notes</p>
+            <h1>Notes from building real systems.</h1>
             <p>
-              Backend systems, architecture, AI workflows, and the small decisions that decide
-              whether software stays calm under pressure.
+              Practical writeups on backend architecture, AI workflows, and the small engineering
+              calls that keep software calm under load.
             </p>
             <div className="journal-hero__actions">
               <Link href="#articles-title" className="journal-cta journal-cta--primary">
@@ -128,18 +133,18 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
               </a>
             </div>
           </div>
-          <div className="journal-signal" aria-label="Journal signals">
-            <span>Current signal</span>
-            <strong>Production notes, not polished theory.</strong>
-            <p>Short enough to scan. Useful enough to come back to.</p>
+          <div className="journal-signal" aria-label="Notebook overview">
+            <span>From the desk</span>
+            <strong>Short, practical, and honest about trade-offs.</strong>
+            <p>Written while solving real problems—not textbook theory.</p>
             <dl>
               <div>
                 <dt>{posts.length}</dt>
-                <dd>Published</dd>
+                <dd>Notes</dd>
               </div>
               <div>
-                <dt>SEO</dt>
-                <dd>Indexed routes</dd>
+                <dt>{uniqueTopics}</dt>
+                <dd>Topics</dd>
               </div>
             </dl>
           </div>
