@@ -368,7 +368,13 @@ export function AboutContactChapter() {
               <button
                 type="submit"
                 className="studio-btn studio-btn--primary"
-                disabled={status === "sending" || (Boolean(RECAPTCHA_SITE_KEY) && !recaptchaToken)}
+                disabled={
+                  status === "sending" ||
+                  !name.trim() ||
+                  !email.trim() ||
+                  !message.trim() ||
+                  (Boolean(RECAPTCHA_SITE_KEY) && !recaptchaToken)
+                }
               >
                 <Send size={16} aria-hidden="true" />
                 {status === "sending" ? "Sending..." : "Send Message"}

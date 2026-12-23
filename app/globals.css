@@ -224,6 +224,20 @@ body {
   box-shadow: 1px 1px 0 var(--shadow);
 }
 
+.studio-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+  filter: grayscale(0.35);
+}
+
+.studio-btn:disabled:hover,
+.studio-btn:disabled:active {
+  transform: none;
+  box-shadow: none;
+}
+
 .studio-btn--primary {
   background: var(--coral);
   color: var(--coral-ink);
