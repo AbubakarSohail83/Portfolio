@@ -10,17 +10,97 @@ import {
   Mail,
   Send,
 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { portfolio } from "@/utils/portfolioContent";
 import { SectionHeading } from "./SectionHeading";
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      ready: (cb: () => void) => void;
+      render: (
+        container: HTMLElement,
+        params: {
+          sitekey: string;
+          theme?: "light" | "dark";
+          callback?: (token: string) => void;
+          "expired-callback"?: () => void;
+          "error-callback"?: () => void;
+        }
+      ) => number;
+      reset: (widgetId?: number) => void;
+    };
+  }
+}
+
+const RECAPTCHA_SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? "";
 
 export function AboutContactChapter() {
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
+  const [recaptchaToken, setRecaptchaToken] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+
+  const recaptchaContainerRef = useRef<HTMLDivElement>(null);
+  const recaptchaWidgetIdRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!RECAPTCHA_SITE_KEY) return;
+
+    let cancelled = false;
+
+    const renderWidget = () => {
+      if (cancelled || !recaptchaContainerRef.current || !window.grecaptcha) return;
+      if (recaptchaWidgetIdRef.current !== null) return;
+
+      window.grecaptcha.ready(() => {
+        if (cancelled || !recaptchaContainerRef.current || recaptchaWidgetIdRef.current !== null) {
+          return;
+        }
+        const currentTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+        recaptchaWidgetIdRef.current = window.grecaptcha!.render(recaptchaContainerRef.current, {
+          sitekey: RECAPTCHA_SITE_KEY,
+          theme: currentTheme,
+          callback: (token) => setRecaptchaToken(token),
+          "expired-callback": () => setRecaptchaToken(""),
+          "error-callback": () => setRecaptchaToken(""),
+        });
+      });
+    };
+
+    if (window.grecaptcha) {
+      renderWidget();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      'script[src^="https://www.google.com/recaptcha/api.js"]'
+    );
+    if (existingScript) {
+      existingScript.addEventListener("load", renderWidget);
+      return () => {
+        cancelled = true;
+        existingScript.removeEventListener("load", renderWidget);
+      };
+    }
+
+    const script = document.createElement("script");
+    script.src = "https://www.google.com/recaptcha/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = renderWidget;
+    document.head.appendChild(script);
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const copyEmail = async () => {
     try {
@@ -32,8 +112,22 @@ export function AboutContactChapter() {
     }
   };
 
+  const resetRecaptcha = () => {
+    setRecaptchaToken("");
+    if (window.grecaptcha && recaptchaWidgetIdRef.current !== null) {
+      window.grecaptcha.reset(recaptchaWidgetIdRef.current);
+    }
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (RECAPTCHA_SITE_KEY && !recaptchaToken) {
+      setStatus("error");
+      setStatusMessage("Please complete the reCAPTCHA check before sending.");
+      return;
+    }
+
     setStatus("sending");
     setStatusMessage("");
 
@@ -41,11 +135,13 @@ export function AboutContactChapter() {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, message }),
+        body: JSON.stringify({ name, email, message, website, recaptchaToken }),
       });
 
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+
       if (!response.ok) {
-        throw new Error("Could not deliver right now");
+        throw new Error(data.error || "Could not deliver right now.");
       }
 
       setStatus("sent");
@@ -53,11 +149,16 @@ export function AboutContactChapter() {
       setName("");
       setEmail("");
       setMessage("");
-    } catch {
+      setWebsite("");
+      resetRecaptcha();
+    } catch (err) {
       setStatus("error");
       setStatusMessage(
-        `Email relay isn't active here. You can reach me directly at ${portfolio.person.email}.`
+        err instanceof Error && err.message
+          ? err.message
+          : `Could not send right now. You can reach me directly at ${portfolio.person.email}.`
       );
+      resetRecaptcha();
     }
   };
 
@@ -201,6 +302,29 @@ export function AboutContactChapter() {
             </p>
 
             <form className="studio-form" onSubmit={handleSubmit}>
+              {/* Hidden honeypot field */}
+              <div
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  left: "-9999px",
+                  width: "1px",
+                  height: "1px",
+                  overflow: "hidden",
+                }}
+              >
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
+              </div>
+
               <div className="studio-field">
                 <label htmlFor="contact-name">Name</label>
                 <input
@@ -237,10 +361,14 @@ export function AboutContactChapter() {
                 />
               </div>
 
+              {RECAPTCHA_SITE_KEY ? (
+                <div ref={recaptchaContainerRef} style={{ minHeight: "78px" }} />
+              ) : null}
+
               <button
                 type="submit"
                 className="studio-btn studio-btn--primary"
-                disabled={status === "sending"}
+                disabled={status === "sending" || (Boolean(RECAPTCHA_SITE_KEY) && !recaptchaToken)}
               >
                 <Send size={16} aria-hidden="true" />
                 {status === "sending" ? "Sending..." : "Send Message"}
