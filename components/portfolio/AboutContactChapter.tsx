@@ -13,12 +13,9 @@ import {
 import { useState, type FormEvent } from "react";
 import { portfolio } from "@/utils/portfolioContent";
 import { SectionHeading } from "./SectionHeading";
-import { useStudio } from "./StudioProvider";
 
 export function AboutContactChapter() {
-  const { unlockStamp } = useStudio();
   const [copied, setCopied] = useState(false);
-
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -29,7 +26,6 @@ export function AboutContactChapter() {
     try {
       await navigator.clipboard.writeText(portfolio.person.email);
       setCopied(true);
-      unlockStamp("connect");
       window.setTimeout(() => setCopied(false), 2400);
     } catch {
       window.location.href = `mailto:${portfolio.person.email}`;
@@ -53,15 +49,14 @@ export function AboutContactChapter() {
       }
 
       setStatus("sent");
-      setStatusMessage("Message sent! Thanks for reaching out — I'll reply soon.");
+      setStatusMessage("Message sent. Thanks for reaching out, I'll reply soon.");
       setName("");
       setEmail("");
       setMessage("");
-      unlockStamp("connect");
     } catch {
       setStatus("error");
       setStatusMessage(
-        `Email relay isn't active here — you can reach me directly at ${portfolio.person.email}.`
+        `Email relay isn't active here. You can reach me directly at ${portfolio.person.email}.`
       );
     }
   };
@@ -72,25 +67,25 @@ export function AboutContactChapter() {
         <div className="studio-shell">
           <SectionHeading
             id="principles-title"
-            chapter="How I Work"
-            title="Pragmatic code, human conversations."
-            description="Good systems fail if nobody understands them or enjoys maintaining them. A few simple habits I try to bring to every team."
+            chapter="Engineering Approach"
+            title="Simple, observable, built to hold up."
+            description="A few principles that guide how I design systems and work with teams."
           />
 
           <div className="about-principles-grid">
             <div className="tactile-card human-story-card">
               <p>
-                I like working where <strong>hands-on engineering</strong> meets{" "}
-                <strong>real business problems</strong>. Whether I&apos;m automating ad workflows at{" "}
-                <strong>Google Singapore</strong>, wiring up an SAP S/4HANA integration, or shipping
-                an LLM analytics pipeline, the goal is always the same: build something reliable
-                that teams can actually trust.
+                My best work happens where <strong>hands-on software engineering</strong> meets{" "}
+                <strong>customer and business context</strong>. At{" "}
+                <strong>Google Singapore</strong>, I pitch and architect scalable partner
+                solutions, build custom AI pipelines, and debug apps across Java, Android, iOS, and
+                Unity alongside Core Engineering, Product, and Sales.
               </p>
               <p>
-                I&apos;m equally comfortable debugging a slow SQL query and walking non-technical
-                stakeholders through an architecture trade-off. Based in{" "}
-                <strong>Singapore</strong>, I enjoy collaborating with distributed teams across
-                Asia-Pacific, the UK, Europe, and beyond.
+                Before Google, I engineered SAP S/4HANA integration layers in Java and Micronaut,
+                and spent three years building multi-tenant SaaS backends, GraphQL APIs, and
+                FastAPI LLM services. I enjoy collaborating with distributed teams across
+                Asia-Pacific, the UK, Europe, and the US.
               </p>
             </div>
 
@@ -114,14 +109,14 @@ export function AboutContactChapter() {
           <div className="tactile-card contact-info-card">
             <span className="studio-pill studio-pill--emerald">
               <span className="pulse-dot" aria-hidden="true" />
-              Based in Singapore
+              Singapore
             </span>
 
-            <h2 id="contact-title">Let&apos;s build something thoughtful.</h2>
+            <h2 id="contact-title">Get in touch.</h2>
 
             <p>
-              Always up for a good conversation about AI systems, solutions architecture, complex
-              integrations, or interesting engineering problems.
+              Happy to chat about systems architecture, applied AI, partner engineering, or
+              interesting technical problems.
             </p>
 
             <div className="contact-action-stack">
@@ -133,8 +128,8 @@ export function AboutContactChapter() {
                     <Mail size={18} color="var(--coral)" />
                   )}
                   <span style={{ textAlign: "left" }}>
-                    {copied ? "Email copied!" : portfolio.person.email}
-                    <small>{copied ? "Ready to paste" : "Click to copy"}</small>
+                    {copied ? "Email copied" : portfolio.person.email}
+                    <small>{copied ? "Copied to clipboard" : "Click to copy"}</small>
                   </span>
                 </span>
                 <Copy size={16} aria-hidden="true" />
@@ -150,7 +145,7 @@ export function AboutContactChapter() {
                   <Linkedin size={18} color="var(--cobalt)" aria-hidden="true" />
                   <span>
                     LinkedIn
-                    <small>Notes, career log &amp; DMs</small>
+                    <small>Experience &amp; posts</small>
                   </span>
                 </span>
                 <ArrowUpRight size={17} aria-hidden="true" />
@@ -166,7 +161,7 @@ export function AboutContactChapter() {
                   <Github size={18} aria-hidden="true" />
                   <span>
                     GitHub
-                    <small>Code &amp; side projects</small>
+                    <small>Repositories &amp; code</small>
                   </span>
                 </span>
                 <ArrowUpRight size={17} aria-hidden="true" />
@@ -182,7 +177,7 @@ export function AboutContactChapter() {
                   <Download size={18} color="var(--emerald)" aria-hidden="true" />
                   <span>
                     Download CV
-                    <small>PDF summary</small>
+                    <small>PDF</small>
                   </span>
                 </span>
                 <ArrowUpRight size={17} aria-hidden="true" />
@@ -191,9 +186,6 @@ export function AboutContactChapter() {
           </div>
 
           <div className="tactile-card contact-form-card">
-            <span className="studio-pill studio-pill--coral" style={{ marginBottom: "0.9rem" }}>
-              Say hi
-            </span>
             <h3
               style={{
                 margin: "0 0 0.35rem",
@@ -202,10 +194,10 @@ export function AboutContactChapter() {
                 fontWeight: 800,
               }}
             >
-              Send a quick note
+              Send a message
             </h3>
             <p style={{ margin: "0 0 1.25rem", fontSize: "0.9rem", color: "var(--copy)" }}>
-              Tell me what you&apos;re working on or just say hello.
+              Drop a quick note and I&apos;ll get back to you.
             </p>
 
             <form className="studio-form" onSubmit={handleSubmit}>
@@ -238,7 +230,7 @@ export function AboutContactChapter() {
                 <textarea
                   id="contact-message"
                   rows={4}
-                  placeholder="What's on your mind?"
+                  placeholder="What are you working on?"
                   value={message}
                   onChange={(event) => setMessage(event.target.value)}
                   required

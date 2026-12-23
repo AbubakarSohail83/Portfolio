@@ -1,15 +1,13 @@
 "use client";
 
-import { Clock, Compass, Layers, MapPin, Shuffle } from "lucide-react";
+import { Clock, Layers, MapPin, Shuffle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { portfolio, type FocusKey } from "@/utils/portfolioContent";
-import { useStudio } from "./StudioProvider";
 
 export function SystemSignal() {
   const [offDuty, setOffDuty] = useState(false);
   const [activeFocusId, setActiveFocusId] = useState<FocusKey>("solutions");
   const [sgTime, setSgTime] = useState<string>("SGT");
-  const { unlockStamp } = useStudio();
 
   useEffect(() => {
     const updateClock = () => {
@@ -33,32 +31,19 @@ export function SystemSignal() {
   const activeFocus =
     portfolio.focusModes.find((mode) => mode.id === activeFocusId) ?? portfolio.focusModes[0];
 
-  const handleFlipVibe = () => {
-    setOffDuty((prev) => !prev);
-    unlockStamp("flip-vibe");
-  };
-
-  const handleSelectFocus = (id: FocusKey) => {
-    setActiveFocusId(id);
-    unlockStamp("check-region");
-  };
-
   return (
-    <aside className="tactile-card character-card" aria-label="Abubakar Sohail Field Card">
+    <aside className="tactile-card character-card" aria-label="Abubakar Sohail Profile Summary">
       <div className="character-card__topbar">
-        <span className="character-card__id">
-          <Compass size={14} aria-hidden="true" />
-          Builder Card
-        </span>
+        <span className="character-card__id">Profile</span>
 
         <button
           type="button"
           className="vibe-flip-btn"
-          onClick={handleFlipVibe}
+          onClick={() => setOffDuty((prev) => !prev)}
           aria-pressed={offDuty}
         >
           <Shuffle size={12} aria-hidden="true" />
-          {offDuty ? "Work Photo" : "Off-Duty"}
+          {offDuty ? "Photo" : "Off-Duty"}
         </button>
       </div>
 
@@ -70,10 +55,9 @@ export function SystemSignal() {
             alt={
               offDuty
                 ? "Illustrated lakeside portrait of Abubakar Sohail"
-                : "Portrait of Abubakar Sohail"
+                : "Portrait of Abubakar Sohail, Solutions Engineer at Google"
             }
           />
-          <span className="character-portrait-tag">{offDuty ? "OFF-DUTY" : "STUDIO"}</span>
         </div>
 
         <div className="character-identity">
@@ -92,37 +76,21 @@ export function SystemSignal() {
         </div>
       </div>
 
-      <div className="character-stats" aria-label="Core skills">
-        {portfolio.builderAttributes.map((attr) => (
-          <div className="stat-meter" key={attr.name}>
-            <div className="stat-meter__head">
-              <strong>{attr.name}</strong>
-              <small>{attr.tag}</small>
-            </div>
-            <div
-              className="stat-meter__track"
-              role="progressbar"
-              aria-valuenow={attr.level}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={attr.name}
-            >
-              <div
-                className={`stat-meter__fill stat-meter__fill--${attr.tone}`}
-                style={{ width: `${attr.level}%` }}
-              />
-            </div>
+      <dl className="stack-ledger" aria-label="Core technical stack">
+        {portfolio.stackGroups.map((group) => (
+          <div className="stack-ledger__row" key={group.label}>
+            <dt>{group.label}</dt>
+            <dd>{group.items}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       <div className="region-dock">
         <div className="region-dock__label">
           <span style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
             <Layers size={13} aria-hidden="true" />
-            What I Work On
+            Areas of focus
           </span>
-          <span>Tap to explore</span>
         </div>
 
         <div className="region-tabs" role="tablist" aria-label="Focus areas">
@@ -134,7 +102,7 @@ export function SystemSignal() {
               aria-selected={mode.id === activeFocusId}
               className="region-tab"
               data-active={mode.id === activeFocusId}
-              onClick={() => handleSelectFocus(mode.id)}
+              onClick={() => setActiveFocusId(mode.id)}
             >
               {mode.label}
             </button>

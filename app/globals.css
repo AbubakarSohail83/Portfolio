@@ -969,7 +969,151 @@ body {
   border: 1px solid var(--border-soft);
 }
 
-/* Skill Bars */
+/* Core Stack Ledger (clean senior layout, no fake % bars) */
+
+.stack-ledger {
+  display: grid;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+}
+
+.stack-ledger__row {
+  display: grid;
+  grid-template-columns: 98px 1fr;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.45rem 0.65rem;
+  border-radius: 10px;
+  background: var(--surface-tinted);
+  border: 1px solid var(--border-soft);
+}
+
+.stack-ledger__row dt {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--coral);
+  text-transform: uppercase;
+}
+
+.stack-ledger__row dd {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.dispatch-meta-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.dispatch-tags {
+  margin: 0 0 1.1rem;
+}
+
+.dispatch-card__foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1.5px dashed var(--border-soft);
+}
+
+.linkedin-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.linkedin-note-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.35rem;
+}
+
+.linkedin-note-card h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.linkedin-note-card p {
+  margin: 0 0 0.9rem;
+  color: var(--copy);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+
+.related-notes {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--border-soft);
+}
+
+.related-notes h2 {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.related-notes__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.related-note-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.related-note-card span {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--coral);
+  text-transform: uppercase;
+}
+
+.related-note-card strong {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.related-note-card small {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 700;
+  color: var(--emerald-ink);
+}
+
+@media (max-width: 860px) {
+  .nav-cv-btn {
+    display: none;
+  }
+
+  .linkedin-strip,
+  .related-notes__grid {
+    grid-template-columns: 1fr;
+  }
+}
 
 .character-stats {
   display: grid;

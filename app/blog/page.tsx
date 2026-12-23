@@ -116,11 +116,11 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
       <main className="journal-shell">
         <header className="journal-hero">
           <div className="journal-hero__copy">
-            <p>Field Notes</p>
-            <h1>Notes from building real systems.</h1>
+            <p>Writing</p>
+            <h1>Engineering notes.</h1>
             <p>
-              Practical writeups on backend architecture, AI workflows, and the small engineering
-              calls that keep software calm under load.
+              Practical writeups on backend architecture, distributed systems, security, and applied
+              AI.
             </p>
             <div className="journal-hero__actions">
               <Link href="#articles-title" className="journal-cta journal-cta--primary">
@@ -134,9 +134,9 @@ export default async function BlogIndexPage({ searchParams }: BlogIndexPageProps
             </div>
           </div>
           <div className="journal-signal" aria-label="Notebook overview">
-            <span>From the desk</span>
-            <strong>Short, practical, and honest about trade-offs.</strong>
-            <p>Written while solving real problems—not textbook theory.</p>
+            <span>Notebook</span>
+            <strong>Writeups from production.</strong>
+            <p>Concise notes on trade-offs, failure modes, and patterns I use.</p>
             <dl>
               <div>
                 <dt>{posts.length}</dt>

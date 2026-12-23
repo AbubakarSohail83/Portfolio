@@ -6,24 +6,28 @@ import { JourneyChapter } from "@/components/portfolio/JourneyChapter";
 import { PortfolioFooter } from "@/components/portfolio/PortfolioFooter";
 import { PortfolioNav } from "@/components/portfolio/PortfolioNav";
 import { ProjectsChapter } from "@/components/portfolio/ProjectsChapter";
-import { StudioProvider } from "@/components/portfolio/StudioProvider";
+import { getPublishedPosts } from "@/utils/blogData";
 
-export default function Home() {
+export const revalidate = 3600;
+
+export default async function Home() {
+  const posts = await getPublishedPosts();
+
   return (
-    <StudioProvider>
+    <div className="studio-site">
       <a className="skip-link" href="#home">
         Skip to content
       </a>
       <PortfolioNav />
       <main>
         <HeroChapter />
-        <ArchitectureChapter />
         <JourneyChapter />
         <ProjectsChapter />
-        <ImpactChapter />
+        <ArchitectureChapter />
+        <ImpactChapter posts={posts} />
         <AboutContactChapter />
       </main>
       <PortfolioFooter />
-    </StudioProvider>
+    </div>
   );
 }

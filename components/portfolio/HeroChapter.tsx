@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpenText, Download, Gamepad2 } from "lucide-react";
+import { ArrowRight, BookOpenText, Download, Mail } from "lucide-react";
 import { portfolio } from "@/utils/portfolioContent";
 import { SystemSignal } from "./SystemSignal";
 
@@ -11,36 +11,36 @@ export function HeroChapter() {
           <div className="hero-badges">
             <span className="studio-pill studio-pill--emerald">
               <span className="pulse-dot" aria-hidden="true" />
-              Solutions Engineer @ Google · Singapore
+              Solutions Engineer at Google · Singapore
             </span>
           </div>
 
           <h1 id="hero-title" className="hero-title">
-            Hi, I&apos;m Abubakar — I build{" "}
-            <span className="hero-highlight">practical AI</span>, clean backends, and systems people
-            actually enjoy using.
+            Building <span className="hero-highlight">scalable systems</span>, enterprise
+            integrations, and practical AI.
           </h1>
 
           <p className="hero-lead">
-            Currently a <strong>Solutions Engineer at Google in Singapore</strong>—pitching and
-            architecting scalable partner solutions, building <strong>custom AI pipelines</strong>,
-            and debugging apps across Java, Android, iOS, and Unity alongside Core Eng, Product, and
-            Sales. Before that, I built <strong>SAP S/4HANA integrations</strong>, multi-tenant
-            SaaS, and production LLM systems.
+            I&apos;m Abubakar Sohail, a <strong>Solutions Engineer at Google in Singapore</strong>.
+            I pitch and architect scalable partner solutions, build{" "}
+            <strong>custom AI pipelines</strong>, and troubleshoot production apps across Java,
+            Android, iOS, and Unity alongside Core Eng, Product, and Sales. Previously shipped{" "}
+            <strong>SAP S/4HANA integrations</strong>, multi-tenant SaaS, and production LLM
+            services.
           </p>
 
           <div className="hero-cta-row" aria-label="Primary actions">
-            <Link href="#sandbox" className="studio-btn studio-btn--primary">
-              <Gamepad2 aria-hidden="true" />
-              Try the Systems Sandbox
-            </Link>
-            <Link href="#work" className="studio-btn">
-              Selected Work
+            <Link href="#work" className="studio-btn studio-btn--primary">
+              Selected work
               <ArrowRight aria-hidden="true" />
             </Link>
-            <Link href="/blog" className="studio-btn studio-btn--ghost">
+            <Link href="/blog" className="studio-btn">
               <BookOpenText aria-hidden="true" />
-              Notes
+              Read notes
+            </Link>
+            <Link href="#contact" className="studio-btn studio-btn--ghost">
+              <Mail aria-hidden="true" />
+              Get in touch
             </Link>
             <a
               href={portfolio.person.resume}
@@ -53,7 +53,7 @@ export function HeroChapter() {
             </a>
           </div>
 
-          <div className="hero-stat-strip" aria-label="Quick snapshot">
+          <div className="hero-stat-strip" aria-label="Career snapshot">
             {portfolio.heroStats.map((stat) => (
               <div className="hero-stat-tile" key={stat.label}>
                 <span>{stat.label}</span>

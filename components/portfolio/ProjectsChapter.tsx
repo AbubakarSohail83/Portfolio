@@ -8,7 +8,6 @@ import {
   type ProjectCategoryFilter,
 } from "@/utils/portfolioContent";
 import { SectionHeading } from "./SectionHeading";
-import { useStudio } from "./StudioProvider";
 
 const FILTERS: ProjectCategoryFilter[] = [
   "All",
@@ -18,19 +17,13 @@ const FILTERS: ProjectCategoryFilter[] = [
   "Marketplaces",
 ];
 
-function CaseStudyCard({
-  project,
-  onInspect,
-}: {
-  project: PortfolioProject;
-  onInspect: () => void;
-}) {
+function CaseStudyCard({ project }: { project: PortfolioProject }) {
   return (
     <article className="tactile-card tactile-card--interactive case-card">
       <div className="case-card__head">
         <div>
           <span className="studio-pill studio-pill--coral">
-            Case {project.id} · {project.category}
+            {project.id} · {project.category}
           </span>
           <h3>{project.title}</h3>
           <p className="case-card__tagline">{project.tagline}</p>
@@ -50,7 +43,6 @@ function CaseStudyCard({
         ) : null}
       </div>
 
-      {/* Visual Architecture Flow Strip */}
       <div className="case-diagram" aria-label={`${project.title} system flow`}>
         {project.diagramNodes.map((node, idx) => (
           <span key={node} style={{ display: "inline-flex", alignItems: "center", gap: "0.35rem" }}>
@@ -64,32 +56,17 @@ function CaseStudyCard({
 
       <p className="case-card__desc">{project.description}</p>
 
-      <div className="case-metrics">
-        {project.metrics.map((metric) => (
-          <span key={metric} className="studio-pill studio-pill--cobalt">
-            {metric}
-          </span>
-        ))}
-      </div>
-
-      <details
-        className="case-notes"
-        onToggle={(event) => {
-          if ((event.currentTarget as HTMLDetailsElement).open) {
-            onInspect();
-          }
-        }}
-      >
+      <details className="case-notes">
         <summary>
           <span>
             <GitBranch size={15} aria-hidden="true" />
-            Inspect Architecture, Decisions &amp; Trade-offs
+            Architecture &amp; trade-offs
           </span>
           <ChevronDown size={16} aria-hidden="true" />
         </summary>
         <div className="case-notes__body">
           <div>
-            <strong>The Bottleneck</strong>
+            <strong>Context</strong>
             <p>{project.problem}</p>
           </div>
           <div>
@@ -97,11 +74,11 @@ function CaseStudyCard({
             <p>{project.architecture}</p>
           </div>
           <div>
-            <strong>Key Decision</strong>
+            <strong>Decision</strong>
             <p>{project.decisions}</p>
           </div>
           <div>
-            <strong>Honest Trade-off</strong>
+            <strong>Trade-off</strong>
             <p>{project.tradeoff}</p>
           </div>
         </div>
@@ -109,7 +86,7 @@ function CaseStudyCard({
 
       <div className="case-card__impact">
         <div className="case-impact-bar">
-          <strong>Impact:</strong>
+          <strong>Outcome:</strong>
           {project.impact}
         </div>
 
@@ -125,7 +102,6 @@ function CaseStudyCard({
 
 export function ProjectsChapter() {
   const [activeFilter, setActiveFilter] = useState<ProjectCategoryFilter>("All");
-  const { unlockStamp } = useStudio();
 
   const visibleProjects =
     activeFilter === "All"
@@ -142,11 +118,11 @@ export function ProjectsChapter() {
         <SectionHeading
           id="work-title"
           chapter="Selected Work"
-          title="Systems shipped for real teams."
-          description="Filter by domain and open any card to see the architecture, key decisions, and honest trade-offs."
+          title="Systems shipped in production."
+          description="Filter by area and open any card to inspect the architecture, decisions, and trade-offs."
         />
 
-        <div className="filter-bar" role="tablist" aria-label="Filter case studies by domain">
+        <div className="filter-bar" role="tablist" aria-label="Filter projects by domain">
           {FILTERS.map((filter) => (
             <button
               key={filter}
@@ -164,11 +140,7 @@ export function ProjectsChapter() {
 
         <div className="cases-grid">
           {visibleProjects.map((project) => (
-            <CaseStudyCard
-              key={project.id}
-              project={project}
-              onInspect={() => unlockStamp("inspect-case")}
-            />
+            <CaseStudyCard key={project.id} project={project} />
           ))}
         </div>
       </div>

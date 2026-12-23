@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Clock3 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { getPublishedPost, getPublishedPosts } from "@/utils/blogData";
 import { isHtmlContent, plainTextParagraphs, sanitizeBlogHtml } from "@/utils/blogContent";
@@ -34,18 +34,21 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 
   return {
     title: post.title,
-    description: post.excerpt,
+    description: `${post.excerpt} — by ${portfolio.person.name}, Solutions Engineer at Google.`,
     authors: [{ name: portfolio.person.name, url: portfolio.person.siteUrl }],
     creator: portfolio.person.name,
+    publisher: portfolio.person.name,
     category: post.category,
-      keywords: [
+    keywords: [
       ...post.tags,
       post.category,
-      "Forward Deployed Engineering",
-      "AI Solutions Architecture",
-      "software engineering",
-      "Singapore",
       portfolio.person.name,
+      "Solutions Engineer",
+      "Customer Engineer",
+      "Software Engineer",
+      "AI Engineer",
+      "Google",
+      "Singapore",
     ],
     alternates: {
       canonical: canonicalPath,
@@ -67,7 +70,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
           url: "/opengraph-image",
           width: 1200,
           height: 630,
-          alt: post.title,
+          alt: `${post.title} — ${portfolio.person.name}`,
         },
       ],
     },
@@ -90,14 +93,27 @@ function displayDate(date: string) {
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const { slug } = await params;
-  const post = await getPublishedPost(slug);
+  const [post, allPosts] = await Promise.all([getPublishedPost(slug), getPublishedPosts()]);
 
   if (!post) notFound();
 
   const content = post.content ?? "";
   const hasHtmlContent = isHtmlContent(content);
   const sanitizedHtml = hasHtmlContent ? sanitizeBlogHtml(content) : "";
+  const plainWordCount = content.replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   const articleUrl = `${portfolio.person.siteUrl}/blog/${post.slug}`;
+
+  // Surface up to 2 related articles (prioritizing shared tags) for internal topic clustering
+  const postTagSet = new Set(post.tags.map((t) => t.toLowerCase()));
+  const relatedPosts = allPosts
+    .filter((candidate) => candidate.slug !== post.slug)
+    .sort((a, b) => {
+      const scoreA = a.tags.filter((t) => postTagSet.has(t.toLowerCase())).length;
+      const scoreB = b.tags.filter((t) => postTagSet.has(t.toLowerCase())).length;
+      return scoreB - scoreA;
+    })
+    .slice(0, 2);
+
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -107,20 +123,26 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     description: post.excerpt,
     datePublished: post.published_at,
     dateModified: post.published_at,
+    wordCount: plainWordCount,
     image: `${portfolio.person.siteUrl}/opengraph-image`,
     articleSection: post.category,
-    keywords: post.tags,
-    inLanguage: "en-GB",
+    keywords: post.tags.join(", "),
+    about: post.tags.map((tag) => ({ "@type": "Thing", name: tag })),
+    inLanguage: "en",
     author: {
       "@type": "Person",
       "@id": `${portfolio.person.siteUrl}/#person`,
       name: portfolio.person.name,
+      jobTitle: "Solutions Engineer",
+      worksFor: { "@type": "Organization", name: "Google" },
       url: portfolio.person.siteUrl,
+      sameAs: [portfolio.person.linkedin, portfolio.person.github],
     },
     publisher: {
       "@type": "Person",
       "@id": `${portfolio.person.siteUrl}/#person`,
       name: portfolio.person.name,
+      url: portfolio.person.siteUrl,
     },
     isPartOf: {
       "@type": "Blog",
@@ -128,6 +150,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       url: `${portfolio.person.siteUrl}/blog`,
     },
   };
+
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -135,7 +158,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
       {
         "@type": "ListItem",
         position: 1,
-        name: "Portfolio",
+        name: portfolio.person.name,
         item: portfolio.person.siteUrl,
       },
       {
@@ -173,7 +196,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         <article>
           <header className="article-header">
             <nav aria-label="Breadcrumb">
-              <Link href="/">Portfolio</Link>
+              <Link href="/">Home</Link>
               <span>/</span>
               <Link href="/blog">Notes</Link>
               <span>/</span>
@@ -183,7 +206,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             <h1>{post.title}</h1>
             <p className="article-excerpt">{post.excerpt}</p>
             <div className="article-meta">
-              <span>By {portfolio.person.name}</span>
+              <span>
+                By <Link href="/" style={{ textDecoration: "underline", textUnderlineOffset: "3px" }}>{portfolio.person.name}</Link>
+              </span>
               <time dateTime={post.published_at}>
                 <CalendarDays aria-hidden="true" />
                 {displayDate(post.published_at)}
@@ -195,7 +220,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
             <ul className="article-tags" aria-label="Article topics">
               {post.tags.map((tag) => (
-                <li key={tag}>{tag}</li>
+                <li key={tag}>
+                  <Link href={`/blog?tag=${encodeURIComponent(tag)}#articles-title`}>{tag}</Link>
+                </li>
               ))}
             </ul>
           </header>
@@ -213,14 +240,39 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           )}
 
+          {relatedPosts.length > 0 ? (
+            <section className="related-notes" aria-labelledby="related-heading">
+              <h2 id="related-heading">More notes</h2>
+              <div className="related-notes__grid">
+                {relatedPosts.map((related) => (
+                  <Link
+                    key={related.id}
+                    href={`/blog/${related.slug}`}
+                    className="tactile-card tactile-card--interactive related-note-card"
+                  >
+                    <span>{related.category}</span>
+                    <strong>{related.title}</strong>
+                    <small>
+                      Read <ArrowRight size={13} aria-hidden="true" />
+                    </small>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           <footer className="article-footer">
             <div>
-              <span>Filed from the engineering desk</span>
-              <p>Written by {portfolio.person.name}, Solutions Engineer at Google in Singapore.</p>
+              <strong>
+                <Link href="/">{portfolio.person.name}</Link>
+              </strong>
+              <p style={{ margin: "0.2rem 0 0", color: "var(--copy)" }}>
+                Solutions Engineer at Google in Singapore. Writing on backend systems, integrations, and applied AI.
+              </p>
             </div>
             <Link href="/blog" className="journal-cta journal-cta--primary">
               <ArrowLeft aria-hidden="true" />
-              More notes
+              All notes
             </Link>
           </footer>
         </article>
