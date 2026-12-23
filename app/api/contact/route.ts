@@ -65,17 +65,27 @@ export async function POST(request: Request) {
       }
     }
 
+    const emailUser = process.env.EMAIL_USER?.trim();
+    const emailPassword = process.env.EMAIL_PASSWORD?.replace(/\s+/g, "").trim();
+
+    if (!emailUser || !emailPassword) {
+      return NextResponse.json(
+        { error: "Email delivery is not configured yet. Please email me directly." },
+        { status: 503 }
+      );
+    }
+
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
+        user: emailUser,
+        pass: emailPassword,
       },
     });
 
     await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: process.env.EMAIL_USER,
+      from: emailUser,
+      to: emailUser,
       replyTo: email,
       subject: `Portfolio inquiry from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\n${message}`,

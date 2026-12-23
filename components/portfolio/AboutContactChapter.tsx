@@ -16,6 +16,7 @@ import { SectionHeading } from "./SectionHeading";
 
 declare global {
   interface Window {
+    __onRecaptchaLoad?: () => void;
     grecaptcha?: {
       ready: (cb: () => void) => void;
       render: (
@@ -54,48 +55,39 @@ export function AboutContactChapter() {
     let cancelled = false;
 
     const renderWidget = () => {
-      if (cancelled || !recaptchaContainerRef.current || !window.grecaptcha) return;
+      if (cancelled || !recaptchaContainerRef.current || !window.grecaptcha?.render) return;
       if (recaptchaWidgetIdRef.current !== null) return;
 
-      window.grecaptcha.ready(() => {
-        if (cancelled || !recaptchaContainerRef.current || recaptchaWidgetIdRef.current !== null) {
-          return;
-        }
-        const currentTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-        recaptchaWidgetIdRef.current = window.grecaptcha!.render(recaptchaContainerRef.current, {
-          sitekey: RECAPTCHA_SITE_KEY,
-          theme: currentTheme,
-          callback: (token) => setRecaptchaToken(token),
-          "expired-callback": () => setRecaptchaToken(""),
-          "error-callback": () => setRecaptchaToken(""),
-        });
+      recaptchaContainerRef.current.innerHTML = "";
+      const currentTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      recaptchaWidgetIdRef.current = window.grecaptcha.render(recaptchaContainerRef.current, {
+        sitekey: RECAPTCHA_SITE_KEY,
+        theme: currentTheme,
+        callback: (token) => setRecaptchaToken(token),
+        "expired-callback": () => setRecaptchaToken(""),
+        "error-callback": () => setRecaptchaToken(""),
       });
     };
 
-    if (window.grecaptcha) {
+    if (typeof window.grecaptcha?.render === "function") {
       renderWidget();
       return () => {
         cancelled = true;
       };
     }
 
+    window.__onRecaptchaLoad = renderWidget;
+
     const existingScript = document.querySelector<HTMLScriptElement>(
       'script[src^="https://www.google.com/recaptcha/api.js"]'
     );
-    if (existingScript) {
-      existingScript.addEventListener("load", renderWidget);
-      return () => {
-        cancelled = true;
-        existingScript.removeEventListener("load", renderWidget);
-      };
+    if (!existingScript) {
+      const script = document.createElement("script");
+      script.src = "https://www.google.com/recaptcha/api.js?onload=__onRecaptchaLoad&render=explicit";
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
     }
-
-    const script = document.createElement("script");
-    script.src = "https://www.google.com/recaptcha/api.js?render=explicit";
-    script.async = true;
-    script.defer = true;
-    script.onload = renderWidget;
-    document.head.appendChild(script);
 
     return () => {
       cancelled = true;
