@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type React from "react";
 import "./globals.css";
+import { VisitTracker } from "@/components/VisitTracker";
 import { portfolio } from "@/utils/portfolioContent";
 
 const displayFont = Bricolage_Grotesque({
@@ -243,6 +244,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <VisitTracker />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

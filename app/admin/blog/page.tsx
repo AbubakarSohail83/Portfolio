@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, BarChart3, FileText } from "lucide-react";
 import { getSupabaseBrowser } from "@/utils/supabaseBrowser";
 import type { BlogCategory, BlogPost } from "@/utils/blogTypes";
 
@@ -238,16 +238,26 @@ export default function AdminBlogPage() {
     <main className="section min-h-screen bg-[var(--background)]">
       <div className="container">
         <div className="content-wrapper">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between" style={{ marginBottom: "24px", gap: "16px" }}>
+          <div className="admin-topbar">
             <div>
-              <Link href="/#blog" className="text-body text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors">
-                Back to site
+              <Link href="/" className="text-body text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors">
+                ← Back to site
               </Link>
-              <h1 className="section-title" style={{ marginTop: "8px" }}>Blog Admin</h1>
+              <h1 className="section-title" style={{ margin: "6px 0 0" }}>Blog Admin</h1>
             </div>
-            <button onClick={signOut} className="btn-secondary" type="button">
-              Sign Out
-            </button>
+            <div className="admin-tabs">
+              <Link href="/admin/blog" className="btn-primary">
+                <FileText size={16} aria-hidden="true" />
+                Blog Posts
+              </Link>
+              <Link href="/admin/analytics" className="btn-secondary">
+                <BarChart3 size={16} aria-hidden="true" />
+                Analytics
+              </Link>
+              <button onClick={signOut} className="btn-secondary" type="button">
+                Sign Out
+              </button>
+            </div>
           </div>
 
           <form onSubmit={submitPost} className="card blog-form" style={{ padding: "28px", marginBottom: "32px" }}>
