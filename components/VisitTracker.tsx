@@ -8,6 +8,16 @@ export function VisitTracker() {
   const lastTrackedRef = useRef<string | null>(null);
 
   useEffect(() => {
+    // If Supabase falls back to the Site URL on password recovery, forward the hash to /admin/update-password
+    if (
+      typeof window !== "undefined" &&
+      window.location.hash.includes("type=recovery") &&
+      window.location.pathname !== "/admin/update-password"
+    ) {
+      window.location.replace(`/admin/update-password${window.location.hash}`);
+      return;
+    }
+
     if (!pathname || pathname.startsWith("/admin")) return;
     if (lastTrackedRef.current === pathname) return;
     lastTrackedRef.current = pathname;
