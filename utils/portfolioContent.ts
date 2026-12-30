@@ -21,7 +21,7 @@ export const portfolio = {
     resume: "/as.pdf",
     github: "https://github.com/AbubakarSohail83",
     linkedin: "https://www.linkedin.com/in/abubakar-sohail-090b0015a/",
-    siteUrl: "https://abubakarsohail.online",
+    siteUrl: "https://abubakarsohail.com",
     portrait: "/self.png",
     offDutyPortrait: "/test.jpeg",
   },

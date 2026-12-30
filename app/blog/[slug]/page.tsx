@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       tags: [...post.tags],
       images: [
         {
-          url: "/opengraph-image",
+          url: `${canonicalPath}/opengraph-image`,
           width: 1200,
           height: 630,
           alt: `${post.title} — ${portfolio.person.name}`,
@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      images: ["/opengraph-image"],
+      images: [`${canonicalPath}/opengraph-image`],
     },
   };
 }
@@ -114,9 +114,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     })
     .slice(0, 2);
 
+  const minutesMatch = post.read_time.match(/\d+/);
+  const isoDuration = minutesMatch ? `PT${minutesMatch[0]}M` : undefined;
+
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
+    "@type": ["TechArticle", "BlogPosting"],
     "@id": `${articleUrl}#article`,
     mainEntityOfPage: articleUrl,
     headline: post.title,
@@ -124,7 +127,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     datePublished: post.published_at,
     dateModified: post.published_at,
     wordCount: plainWordCount,
-    image: `${portfolio.person.siteUrl}/opengraph-image`,
+    ...(isoDuration ? { timeRequired: isoDuration } : {}),
+    proficiencyLevel: "Expert",
+    image: `${articleUrl}/opengraph-image`,
     articleSection: post.category,
     keywords: post.tags.join(", "),
     about: post.tags.map((tag) => ({ "@type": "Thing", name: tag })),

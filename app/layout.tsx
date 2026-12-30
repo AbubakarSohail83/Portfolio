@@ -182,6 +182,12 @@ const structuredData = {
         addressLocality: "Singapore",
         addressCountry: "SG",
       },
+      workLocation: [
+        { "@type": "Place", name: "Singapore" },
+        { "@type": "Place", name: "Asia-Pacific (APAC)" },
+        { "@type": "Place", name: "United Kingdom" },
+        { "@type": "Place", name: "EMEA" },
+      ],
       sameAs: [person.github, person.linkedin],
       knowsAbout: [
         "Solutions Engineering",

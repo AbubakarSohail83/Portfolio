@@ -126,7 +126,7 @@ export default function OpenGraphImage() {
           }}
         >
           <span>Python · TypeScript · Java/SAP · Agentic AI · Cloud</span>
-          <span style={{ color: "#1c1917" }}>abubakarsohail.online</span>
+          <span style={{ color: "#1c1917" }}>abubakarsohail.com</span>
         </div>
       </div>
     ),
